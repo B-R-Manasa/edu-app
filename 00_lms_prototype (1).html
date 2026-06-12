@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edu App</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --blue:#1a56db;--blue-light:#e8f0fe;--blue-dark:#1239a0;
+    --green:#059669;--green-light:#d1fae5;
+    --amber:#d97706;--amber-light:#fef3c7;
+    --red:#dc2626;--red-light:#fee2e2;
+    --gray:#6b7280;--gray-light:#f3f4f6;--gray-dark:#374151;
+    --purple:#7c3aed;--purple-light:#ede9fe;
+    --border:#e5e7eb;--text:#111827;--bg:#f9fafb;--white:#fff;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  }
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  /* NAV */
+  nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:56px;gap:16px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+  .nav-logo{font-weight:700;font-size:18px;color:var(--blue);letter-spacing:-.5px}
+  .nav-logo span{color:var(--text)}
+  nav .spacer{flex:1}
+  .nav-student{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+  /* SCREENS */
+  .screen{display:none;animation:fadeIn .25s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  /* ONBOARDING */
+  #screen-onboard{max-width:680px;margin:60px auto;padding:0 24px}
+  .onboard-header{text-align:center;margin-bottom:40px}
+  .onboard-header h1{font-size:28px;font-weight:700;margin-bottom:8px}
+  .onboard-header p{color:var(--gray);font-size:15px}
+  .track-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+  .track-card{background:var(--white);border:2px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all .2s}
+  .track-card:hover{border-color:var(--blue);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+  .track-card.selected{border-color:var(--blue);background:var(--blue-light)}
+  .track-icon{font-size:28px;margin-bottom:10px}
+  .track-card h3{font-size:15px;font-weight:600;margin-bottom:4px}
+  .track-card p{font-size:12px;color:var(--gray);line-height:1.4}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-primary:disabled{background:#93c5fd;cursor:not-allowed}
+  .btn-secondary{background:var(--white);color:var(--text);border:1px solid var(--border)}
+  .btn-secondary:hover{background:var(--gray-light)}
+  .btn-success{background:var(--green);color:#fff}
+  .btn-success:hover{background:#047857}
+  .form-group{margin-bottom:16px}
+  .form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--gray-dark)}
+  .form-group input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none;transition:border .15s}
+  .form-group input:focus{border-color:var(--blue)}
+  .onboard-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:var(--shadow)}
+  /* DASHBOARD */
+  #screen-dashboard{max-width:900px;margin:0 auto;padding:28px 24px}
+  .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .dash-header h2{font-size:20px;font-weight:700}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .stat-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+  .stat-card .label{font-size:12px;color:var(--gray);margin-bottom:4px}
+  .stat-card .value{font-size:22px;font-weight:700;color:var(--text)}
+  .stat-card .sub{font-size:11px;color:var(--gray);margin-top:2px}
+  .progress-bar-wrap{background:var(--gray-light);border-radius:99px;height:6px;margin-top:8px}
+  .progress-bar{height:6px;border-radius:99px;background:var(--blue);transition:width .5s ease}
+  /* MODULE LIST */
+  .section-title{font-size:14px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+  .module-list{display:flex;flex-direction:column;gap:10px}
+  .module-item{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  .module-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+  .module-header:hover{background:var(--gray-light)}
+  .mod-num{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .mod-num.unlocked{background:var(--blue-light);color:var(--blue)}
+  .mod-num.done{background:var(--green-light);color:var(--green)}
+  .mod-num.locked{background:var(--gray-light);color:var(--gray)}
+  .mod-info{flex:1}
+  .mod-info h4{font-size:14px;font-weight:600;margin-bottom:2px}
+  .mod-info p{font-size:12px;color:var(--gray)}
+  .mod-badge{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:500}
+  .badge-done{background:var(--green-light);color:var(--green)}
+  .badge-active{background:var(--blue-light);color:var(--blue)}
+  .badge-locked{background:var(--gray-light);color:var(--gray)}
+  .badge-quiz{background:var(--amber-light);color:var(--amber)}
+  .mod-lessons{padding:0 16px 14px;border-top:1px solid var(--border)}
+  .lesson-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .lesson-row:last-child{border-bottom:none}
+  .lesson-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+  .lesson-icon.done{background:var(--green-light);color:var(--green)}
+  .lesson-icon.active{background:var(--blue-light);color:var(--blue)}
+  .lesson-icon.locked{background:var(--gray-light);color:var(--gray)}
+  .lesson-name{flex:1;font-size:13px}
+  .lesson-name.locked{color:var(--gray)}
+  /* LESSON VIEW */
+  #screen-lesson{max-width:720px;margin:0 auto;padding:28px 24px}
+  .lesson-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:var(--shadow-md)}
+  .breadcrumb{font-size:12px;color:var(--gray);margin-bottom:20px;display:flex;align-items:center;gap:6px}
+  .breadcrumb span{color:var(--blue);cursor:pointer}
+  .breadcrumb span:hover{text-decoration:underline}
+  .lesson-title{font-size:22px;font-weight:700;margin-bottom:8px}
+  .lesson-meta{font-size:12px;color:var(--gray);margin-bottom:24px;display:flex;gap:16px}
+  .lesson-body{font-size:14px;line-height:1.8;color:var(--gray-dark);margin-bottom:28px;background:var(--bg);border-radius:8px;padding:20px}
+  .lesson-actions{display:flex;gap:12px;align-items:center}
+  /* QUIZ */
+  #screen-quiz{max-width:680px;margin:0 auto;padding:28px 24px}
+  .quiz-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:var(--shadow-md)}
+  .quiz-header{margin-bottom:24px}
+  .quiz-header h2{font-size:20px;font-weight:700;margin-bottom:6px}
+  .quiz-header p{font-size:13px;color:var(--gray)}
+  .question{margin-bottom:24px}
+  .question h4{font-size:14px;font-weight:600;margin-bottom:12px}
+  .option{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;margin-bottom:8px;font-size:13px;transition:all .15s}
+  .option:hover{border-color:var(--blue);background:var(--blue-light)}
+  .option.selected{border-color:var(--blue);background:var(--blue-light)}
+  .option.correct{border-color:var(--green);background:var(--green-light)}
+  .option.wrong{border-color:var(--red);background:var(--red-light)}
+  .option input[type=radio]{accent-color:var(--blue)}
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--gray-dark);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;z-index:999;display:none;align-items:center;gap:8px;box-shadow:var(--shadow-md);animation:slideIn .3s ease}
+  .toast.show{display:flex}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+  .toast.success{background:#065f46}
+  .toast.info{background:var(--blue-dark)}
+  /* STREAK */
+  .streak-badge{display:inline-flex;align-items:center;gap:4px;background:var(--amber-light);color:var(--amber);padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600}
+  /* QUIZ RESULT */
+  .result-box{text-align:center;padding:24px;border-radius:12px;margin-top:20px}
+  .result-box.pass{background:var(--green-light)}
+  .result-box.fail{background:var(--red-light)}
+  .result-score{font-size:40px;font-weight:700}
+  .result-box.pass .result-score{color:var(--green)}
+  .result-box.fail .result-score{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Edu App</div>
+  <div class="spacer"></div>
+  <div class="nav-student" id="nav-info" style="display:none">
+    <div class="avatar" id="nav-avatar">?</div>
+    <span id="nav-name">Student</span>
+    <span style="color:var(--border)">|</span>
+    <span id="nav-track" style="color:var(--blue);font-weight:500"></span>
+  </div>
+</nav>
+
+<!-- ===== SCREEN 1: ONBOARDING ===== -->
+<div id="screen-onboard" class="screen active">
+  <div class="onboard-card">
+    <div class="onboard-header">
+      <h1>Welcome to Edu App</h1>
+      <p>Set up your profile and choose your learning track to get started</p>
+    </div>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="input-name" placeholder="e.g. Arjun Patel" />
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="input-email" placeholder="e.g. arjun@email.com" />
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label>Select your Learning Track</label>
+      <div class="track-grid">
+        <div class="track-card" data-track="software_dev" onclick="selectTrack(this)">
+          <div class="track-icon">💻</div>
+          <h3>Software Development</h3>
+          <p>Build real-world apps with modern web & backend technologies</p>
+        </div>
+        <div class="track-card" data-track="ai_automation" onclick="selectTrack(this)">
+          <div class="track-icon">🤖</div>
+          <h3>AI Automation</h3>
+          <p>Design intelligent workflows and automated AI pipelines</p>
+        </div>
+        <div class="track-card" data-track="ai_foundations" onclick="selectTrack(this)">
+          <div class="track-icon">🧠</div>
+          <h3>AI Foundations</h3>
+          <p>Master the core concepts powering modern AI systems</p>
+        </div>
+        <div class="track-card" data-track="ai_content" onclick="selectTrack(this)">
+          <div class="track-icon">✍️</div>
+          <h3>AI Content Creation</h3>
+          <p>Create compelling content using AI tools and strategies</p>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-enroll" onclick="enroll()" disabled style="width:100%;justify-content:center;padding:13px">
+      Start Learning →
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: DASHBOARD ===== -->
+<div id="screen-dashboard" class="screen">
+  <div class="dash-header">
+    <div>
+      <h2 id="dash-greeting">Welcome back!</h2>
+      <p style="font-size:13px;color:var(--gray);margin-top:2px" id="dash-track-label"></p>
+    </div>
+    <div class="streak-badge" id="streak-badge">🔥 0-day streak</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Overall Progress</div>
+      <div class="value" id="stat-progress">0%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar-main" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Lessons Completed</div>
+      <div class="value" id="stat-lessons">0 / 20</div>
+      <div class="sub">Across all modules</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Modules Done</div>
+      <div class="value" id="stat-modules">0 / 4</div>
+      <div class="sub">Quizzes passed</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Next Up</div>
+      <div class="value" style="font-size:13px;font-weight:600;line-height:1.3" id="stat-next">—</div>
+    </div>
+  </div>
+
+  <div class="section-title">Your Learning Path</div>
+  <div class="module-list" id="module-list"></div>
+</div>
+
+<!-- ===== SCREEN 3: LESSON ===== -->
+<div id="screen-lesson" class="screen">
+  <div class="lesson-card">
+    <div class="breadcrumb">
+      <span onclick="goTo('dashboard')">Dashboard</span> › 
+      <span id="bc-module"></span> › 
+      <span id="bc-lesson"></span>
+    </div>
+    <div class="lesson-title" id="lesson-title"></div>
+    <div class="lesson-meta">
+      <span id="lesson-meta-mod"></span>
+      <span>⏱ ~5 min read</span>
+    </div>
+    <div class="lesson-body" id="lesson-body"></div>
+    <div class="lesson-actions">
+      <button class="btn btn-success" onclick="completeLesson()" id="btn-complete">
+        ✓ Mark Complete
+      </button>
+      <button class="btn btn-secondary" onclick="goTo('dashboard')">← Back</button>
+      <span style="flex:1"></span>
+      <span style="font-size:12px;color:var(--gray)" id="lesson-progress-label"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: QUIZ ===== -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-card">
+    <div class="breadcrumb">
+      <span onclick="goTo('dashboard')">Dashboard</span> › Module Quiz
+    </div>
+    <div class="quiz-header">
+      <h2 id="quiz-title">Module Quiz</h2>
+      <p id="quiz-subtitle">Answer all questions to complete the module</p>
+    </div>
+    <div id="quiz-questions"></div>
+    <div id="quiz-result" style="display:none"></div>
+    <div style="display:flex;gap:12px;margin-top:16px">
+      <button class="btn btn-primary" id="btn-submit-quiz" onclick="submitQuiz()">Submit Answers</button>
+      <button class="btn btn-secondary" onclick="goTo('dashboard')">← Back</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const TRACKS = {
+  software_dev: {
+    name: "Software Development",
+    modules: [
+      { title: "Web Fundamentals", lessons: ["HTML Structure & Semantics","CSS Layout & Flexbox","JavaScript Basics","DOM Manipulation","Responsive Design"] },
+      { title: "Backend Basics", lessons: ["Node.js & Express","REST API Design","Database Connections","Authentication Flows","Error Handling"] },
+      { title: "Frontend Frameworks", lessons: ["React Components","State Management","Hooks & Context","Routing","Performance Optimisation"] },
+      { title: "Deployment & DevOps", lessons: ["Git Workflows","CI/CD Pipelines","Docker Basics","Cloud Hosting","Monitoring & Logs"] }
+    ]
+  },
+  ai_automation: {
+    name: "AI Automation",
+    modules: [
+      { title: "Intro to Automation", lessons: ["What is AI Automation","Trigger-Action Logic","Workflow Mapping","No-Code Tools","Data Flow Basics"] },
+      { title: "Prompt Engineering", lessons: ["Anatomy of a Prompt","Zero-Shot vs Few-Shot","Chain of Thought","Output Formatting","Iterative Refinement"] },
+      { title: "Tool Integration", lessons: ["APIs & Webhooks","Zapier & Make","n8n Workflows","LLM APIs","Testing Automations"] },
+      { title: "Advanced Systems", lessons: ["Multi-Agent Pipelines","Memory & State","Error Recovery","Scaling Workflows","Audit & Logging"] }
+    ]
+  },
+  ai_foundations: {
+    name: "AI Foundations",
+    modules: [
+      { title: "ML Basics", lessons: ["What is Machine Learning","Supervised Learning","Unsupervised Learning","Model Evaluation","Bias & Variance"] },
+      { title: "Neural Networks", lessons: ["Perceptrons","Backpropagation","Activation Functions","Overfitting","Regularisation"] },
+      { title: "Deep Learning", lessons: ["CNNs Explained","RNNs & LSTMs","Transformers","Attention Mechanism","Transfer Learning"] },
+      { title: "Practical AI", lessons: ["Data Preprocessing","Feature Engineering","Model Deployment","Ethical AI","Case Studies"] }
+    ]
+  },
+  ai_content: {
+    name: "AI Content Creation",
+    modules: [
+      { title: "Content Strategy", lessons: ["AI in Content Marketing","Audience Research","Content Pillars","SEO Fundamentals","Editorial Calendars"] },
+      { title: "Writing with AI", lessons: ["Copywriting Prompts","Blog Post Workflows","Social Media Content","Email Sequences","Editing AI Output"] },
+      { title: "Visual Content", lessons: ["Image Generation Basics","Prompt-to-Image","Brand Consistency","Video Scripts","Carousel Design"] },
+      { title: "Scaling Content", lessons: ["Content Repurposing","Multi-platform Publishing","Analytics & Metrics","A/B Testing Content","Building a Content System"] }
+    ]
+  }
+};
+
+const QUIZ_QUESTIONS = [
+  { q: "What triggers the unlock of the next micro-lesson?", opts: ["Time delay","Completing the current lesson","Admin approval","Random unlock"], ans: 1 },
+  { q: "How many micro-lessons are in each module?", opts: ["3","4","5","6"], ans: 2 },
+  { q: "When are all modules unlocked for a student?", opts: ["At signup","After completing Module 1","Never — only one unlocks","Only after completing all previous modules in sequence"], ans: 3 },
+  { q: "What happens when all 5 lessons in a module are done?", opts: ["Module is auto-marked done","Student is redirected to module quiz","Track changes automatically","Nothing — student must request quiz"], ans: 1 }
+];
+
+// ===== STATE =====
+let state = {
+  student: null,
+  track: null,
+  selectedTrackEl: null,
+  progress: {},      // lessonKey -> true
+  quizDone: {},      // moduleIdx -> score
+  streak: 0,
+  currentLesson: null,
+  currentModule: null,
+  quizModule: null,
+  quizAnswers: {}
+};
+
+// ===== UTILS =====
+function saveState(){ localStorage.setItem('lms_state', JSON.stringify(state)); }
+function loadState(){
+  const s = localStorage.getItem('lms_state');
+  if(s){ state = JSON.parse(s); return true; }
+  return false;
+}
+function toast(msg, type='success'){
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':type==='info'?'ℹ️ ':'🔒 ') + msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  window.scrollTo(0,0);
+}
+function lessonKey(mIdx, lIdx){ return `${mIdx}_${lIdx}`; }
+function isLessonUnlocked(mIdx, lIdx){
+  const modules = TRACKS[state.track].modules;
+  // Module unlock: module 0 always unlocked; others need prev module quiz done
+  if(mIdx > 0 && state.quizDone[mIdx-1] === undefined) return false;
+  // Lesson unlock: lesson 0 always; others need prev lesson done
+  if(lIdx === 0) return true;
+  return !!state.progress[lessonKey(mIdx, lIdx-1)];
+}
+function isModuleDone(mIdx){
+  const lessons = TRACKS[state.track].modules[mIdx].lessons;
+  return lessons.every((_,i) => state.progress[lessonKey(mIdx,i)]);
+}
+function totalLessons(){ return TRACKS[state.track].modules.reduce((a,m)=>a+m.lessons.length,0); }
+function completedLessons(){ return Object.keys(state.progress).length; }
+function overallProgress(){
+  return Math.round((completedLessons()/totalLessons())*100);
+}
+
+// ===== ONBOARDING =====
+function selectTrack(el){
+  document.querySelectorAll('.track-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedTrackEl = el.dataset.track;
+  checkEnrollReady();
+}
+function checkEnrollReady(){
+  const name = document.getElementById('input-name').value.trim();
+  const email = document.getElementById('input-email').value.trim();
+  document.getElementById('btn-enroll').disabled = !(name && email && state.selectedTrackEl);
+}
+document.getElementById('input-name').addEventListener('input', checkEnrollReady);
+document.getElementById('input-email').addEventListener('input', checkEnrollReady);
+
+function enroll(){
+  const name = document.getElementById('input-name').value.trim();
+  const email = document.getElementById('input-email').value.trim();
+  if(!name||!email||!state.selectedTrackEl) return;
+  state.student = { name, email, enrolledAt: new Date().toISOString() };
+  state.track = state.selectedTrackEl;
+  state.progress = {};
+  state.quizDone = {};
+  state.streak = 1;
+  saveState();
+  initDashboard();
+  goTo('dashboard');
+  toast(`Welcome, ${name}! Your ${TRACKS[state.track].name} track is ready.`, 'info');
+}
+
+// ===== DASHBOARD =====
+function initDashboard(){
+  const t = TRACKS[state.track];
+  document.getElementById('nav-info').style.display='flex';
+  document.getElementById('nav-avatar').textContent = state.student.name.charAt(0).toUpperCase();
+  document.getElementById('nav-name').textContent = state.student.name;
+  document.getElementById('nav-track').textContent = t.name;
+  document.getElementById('dash-greeting').textContent = `Welcome back, ${state.student.name.split(' ')[0]}!`;
+  document.getElementById('dash-track-label').textContent = t.name + ' Track';
+  document.getElementById('streak-badge').textContent = `🔥 ${state.streak}-day streak`;
+
+  const pct = overallProgress();
+  document.getElementById('stat-progress').textContent = pct + '%';
+  document.getElementById('progress-bar-main').style.width = pct + '%';
+  document.getElementById('stat-lessons').textContent = completedLessons() + ' / ' + totalLessons();
+  document.getElementById('stat-modules').textContent = Object.keys(state.quizDone).length + ' / ' + t.modules.length;
+
+  // Next up
+  let nextLabel = '🎉 Track Complete!';
+  outer: for(let m=0;m<t.modules.length;m++){
+    if(isModuleDone(m) && state.quizDone[m]===undefined){
+      nextLabel = 'Take Quiz: '+t.modules[m].title; break;
+    }
+    for(let l=0;l<t.modules[m].lessons.length;l++){
+      if(!state.progress[lessonKey(m,l)] && isLessonUnlocked(m,l)){
+        nextLabel = t.modules[m].lessons[l]; break outer;
+      }
+    }
+  }
+  document.getElementById('stat-next').textContent = nextLabel;
+
+  renderModules();
+}
+
+function renderModules(){
+  const t = TRACKS[state.track];
+  const list = document.getElementById('module-list');
+  list.innerHTML = '';
+  t.modules.forEach((mod, mIdx)=>{
+    const done = isModuleDone(mIdx) && state.quizDone[mIdx]!==undefined;
+    const quizReady = isModuleDone(mIdx) && state.quizDone[mIdx]===undefined;
+    const unlocked = mIdx===0 || state.quizDone[mIdx-1]!==undefined;
+    const active = unlocked && !done;
+
+    let badge = '', numClass = '';
+    if(done){ badge='<span class="mod-badge badge-done">✓ Done</span>'; numClass='done'; }
+    else if(quizReady){ badge='<span class="mod-badge badge-quiz">Quiz Ready</span>'; numClass='unlocked'; }
+    else if(active){ badge='<span class="mod-badge badge-active">In Progress</span>'; numClass='unlocked'; }
+    else{ badge='<span class="mod-badge badge-locked">🔒 Locked</span>'; numClass='locked'; }
+
+    const completedInMod = mod.lessons.filter((_,i)=>state.progress[lessonKey(mIdx,i)]).length;
+    const pct = Math.round((completedInMod/mod.lessons.length)*100);
+
+    const item = document.createElement('div');
+    item.className = 'module-item';
+    item.innerHTML = `
+      <div class="module-header" onclick="toggleModule(${mIdx})">
+        <div class="mod-num ${numClass}">${mIdx+1}</div>
+        <div class="mod-info">
+          <h4>${mod.title}</h4>
+          <p>${completedInMod}/${mod.lessons.length} lessons • ${pct}% complete</p>
+        </div>
+        ${badge}
+        ${unlocked?'<span style="font-size:18px;color:var(--gray);margin-left:8px" id="chevron-'+mIdx+'">›</span>':''}
+      </div>
+      <div class="mod-lessons" id="mod-lessons-${mIdx}" style="display:none">
+        ${unlocked ? mod.lessons.map((l,lIdx)=>{
+          const lDone = !!state.progress[lessonKey(mIdx,lIdx)];
+          const lUnlocked = isLessonUnlocked(mIdx,lIdx);
+          const cls = lDone?'done':lUnlocked?'active':'locked';
+          const icon = lDone?'✓':lUnlocked?'▶':'🔒';
+          return `<div class="lesson-row">
+            <div class="lesson-icon ${cls}">${icon}</div>
+            <span class="lesson-name ${lUnlocked?'':'locked'}">${l}</span>
+            ${lUnlocked && !lDone ? `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px" onclick="openLesson(${mIdx},${lIdx})">Start</button>` : ''}
+            ${lDone ? '<span style="font-size:11px;color:var(--green);font-weight:500">Done</span>' : ''}
+          </div>`;
+        }).join('') : '<p style="font-size:13px;color:var(--gray);padding:12px 0">Complete the previous module quiz to unlock.</p>'}
+        ${quizReady ? `<div style="margin-top:10px"><button class="btn btn-primary" onclick="openQuiz(${mIdx})">🎯 Take Module Quiz</button></div>` : ''}
+        ${done ? `<div style="margin-top:10px;font-size:13px;color:var(--green)">✓ Passed quiz with ${state.quizDone[mIdx]}% score</div>` : ''}
+      </div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function toggleModule(mIdx){
+  const el = document.getElementById('mod-lessons-'+mIdx);
+  const ch = document.getElementById('chevron-'+mIdx);
+  const open = el.style.display === 'block';
+  el.style.display = open ? 'none' : 'block';
+  if(ch) ch.textContent = open ? '›' : '⌄';
+}
+
+// ===== LESSON =====
+const LESSON_CONTENT = [
+  "In this micro-lesson, you'll explore the foundational concepts that power this topic. Start by understanding the core principles, then observe how they connect to the broader module theme. Practice is key — apply what you learn as you go.",
+  "Building on the previous lesson, we now go deeper. You'll see how the concepts interact and form a coherent system. Look for patterns and think about how you might apply these ideas in a real project.",
+  "This lesson focuses on practical application. Follow along with the examples, try them yourself, and note any gaps in your understanding. Write down questions — they make great topics for your next review session.",
+  "Here we tackle the most nuanced aspects of the topic. Don't rush — complexity takes time to absorb. Re-read key sections and relate them to what you already know.",
+  "Final lesson in this module. You've covered all the core ground. This is a synthesis lesson — revisit earlier concepts, connect the dots, and get ready for the module quiz that unlocks your next chapter."
+];
+
+function openLesson(mIdx, lIdx){
+  state.currentLesson = { mIdx, lIdx };
+  const mod = TRACKS[state.track].modules[mIdx];
+  const lessonTitle = mod.lessons[lIdx];
+  document.getElementById('bc-module').textContent = mod.title;
+  document.getElementById('bc-lesson').textContent = lessonTitle;
+  document.getElementById('lesson-title').textContent = lessonTitle;
+  document.getElementById('lesson-meta-mod').textContent = `Module ${mIdx+1}: ${mod.title}`;
+  document.getElementById('lesson-body').textContent = LESSON_CONTENT[lIdx % 5];
+  document.getElementById('lesson-progress-label').textContent = `Lesson ${lIdx+1} of ${mod.lessons.length}`;
+  document.getElementById('btn-complete').disabled = !!state.progress[lessonKey(mIdx,lIdx)];
+  document.getElementById('btn-complete').textContent = state.progress[lessonKey(mIdx,lIdx)] ? '✓ Already Completed' : '✓ Mark Complete';
+  goTo('lesson');
+}
+
+function completeLesson(){
+  const { mIdx, lIdx } = state.currentLesson;
+  const key = lessonKey(mIdx, lIdx);
+  if(state.progress[key]) return;
+  state.progress[key] = true;
+  state.streak = (state.streak||0) + 1;
+  saveState();
+
+  document.getElementById('btn-complete').disabled = true;
+  document.getElementById('btn-complete').textContent = '✓ Already Completed';
+
+  const mod = TRACKS[state.track].modules[mIdx];
+  const allDone = mod.lessons.every((_,i) => state.progress[lessonKey(mIdx,i)]);
+
+  if(allDone){
+    toast(`🎉 Module "${mod.title}" complete! Quiz unlocked.`, 'info');
+    setTimeout(()=>{ openQuiz(mIdx); }, 1200);
+  } else {
+    const nextLIdx = lIdx + 1;
+    if(nextLIdx < mod.lessons.length){
+      toast(`Lesson complete! "${mod.lessons[nextLIdx]}" unlocked.`, 'success');
+    }
+    setTimeout(()=>{ goTo('dashboard'); initDashboard(); }, 800);
+  }
+}
+
+// ===== QUIZ =====
+function openQuiz(mIdx){
+  state.quizModule = mIdx;
+  state.quizAnswers = {};
+  const mod = TRACKS[state.track].modules[mIdx];
+  document.getElementById('quiz-title').textContent = `${mod.title} — Module Quiz`;
+  document.getElementById('quiz-subtitle').textContent = `4 questions · Pass mark: 75%`;
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('btn-submit-quiz').style.display='inline-flex';
+
+  const qDiv = document.getElementById('quiz-questions');
+  qDiv.innerHTML = QUIZ_QUESTIONS.map((q,qi)=>`
+    <div class="question">
+      <h4>Q${qi+1}. ${q.q}</h4>
+      ${q.opts.map((o,oi)=>`
+        <div class="option" id="opt-${qi}-${oi}" onclick="selectOpt(${qi},${oi})">
+          <input type="radio" name="q${qi}" value="${oi}"> ${o}
+        </div>`).join('')}
+    </div>`).join('');
+  goTo('quiz');
+}
+
+function selectOpt(qi, oi){
+  document.querySelectorAll(`[id^="opt-${qi}-"]`).forEach(el=>el.classList.remove('selected'));
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  state.quizAnswers[qi] = oi;
+}
+
+function submitQuiz(){
+  if(Object.keys(state.quizAnswers).length < QUIZ_QUESTIONS.length){
+    toast('Please answer all questions first.', 'info'); return;
+  }
+  let correct = 0;
+  QUIZ_QUESTIONS.forEach((q,qi)=>{
+    const userAns = state.quizAnswers[qi];
+    const el = document.getElementById(`opt-${qi}-${userAns}`);
+    el.classList.remove('selected');
+    if(userAns === q.ans){ el.classList.add('correct'); correct++; }
+    else{
+      el.classList.add('wrong');
+      document.getElementById(`opt-${qi}-${q.ans}`).classList.add('correct');
+    }
+  });
+
+  const score = Math.round((correct/QUIZ_QUESTIONS.length)*100);
+  const passed = score >= 75;
+  const mIdx = state.quizModule;
+  const mod = TRACKS[state.track].modules[mIdx];
+
+  const resultDiv = document.getElementById('quiz-result');
+  resultDiv.style.display='block';
+  resultDiv.className = 'result-box ' + (passed?'pass':'fail');
+  resultDiv.innerHTML = `
+    <div class="result-score">${score}%</div>
+    <div style="font-size:16px;font-weight:600;margin:8px 0">${passed?'🎉 Quiz Passed!':'❌ Not quite — review and retry'}</div>
+    <div style="font-size:13px;color:var(--gray-dark)">${correct}/${QUIZ_QUESTIONS.length} correct</div>
+    ${passed && mIdx < TRACKS[state.track].modules.length-1 ? `<div style="font-size:13px;margin-top:8px;color:var(--green)">Module ${mIdx+2} unlocked!</div>` : ''}
+  `;
+  document.getElementById('btn-submit-quiz').style.display='none';
+
+  if(passed){
+    state.quizDone[mIdx] = score;
+    state.streak = (state.streak||0) + 1;
+    saveState();
+    setTimeout(()=>{ goTo('dashboard'); initDashboard(); }, 2000);
+  }
+}
+
+// ===== INIT =====
+if(loadState() && state.student && state.track){
+  initDashboard();
+  goTo('dashboard');
+}
+</script>
+</body>
+</html>
